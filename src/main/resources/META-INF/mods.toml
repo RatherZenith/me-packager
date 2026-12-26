@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="AGPL-3.0"
+
+[[mods]]
+modId="mepackager"
+version="${file.jarVersion}"
+displayName="ME Packager"
+authors="ZR4U"
+
+[[dependencies.mepackager]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.mepackager]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.mepackager]]
+    modId="create"
+    mandatory=true
+    versionRange="[6.0.8,6.0.9)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.mepackager]]
+    modId="ae2"
+    mandatory=true
+    versionRange="[15.0.0,16.0.0)"
+    ordering="NONE"
+    side="BOTH"

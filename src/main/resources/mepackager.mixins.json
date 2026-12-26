@@ -1,0 +1,20 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "io.github.ratherzenith.mepackager.mixin",
+    "compatibilityLevel": "JAVA_17",
+    "refmap": "mepackager.refmap.json",
+    "mixins": [
+        "InterfaceLogicAccessor",
+        "InterfaceLogicMixin",
+        "InvManipulationBehaviourMixin",
+        "LogisticsManagerMixin",
+        "PackagerBlockEntityInvoker",
+        "PackagerBlockEntityMixin",
+        "PackagerLinkBlockEntityMixin"
+    ],
+    "client": [],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}
