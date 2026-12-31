@@ -4,9 +4,11 @@ license="AGPL-3.0"
 
 [[mods]]
 modId="mepackager"
-version="${file.jarVersion}"
+version=0.2.0
 displayName="ME Packager"
 authors="ZR4U"
+description='''Mixin access of Create's packager to AE2's ME network.'''
+logoFile="logo.png"
 
 [[dependencies.mepackager]]
     modId="forge"
