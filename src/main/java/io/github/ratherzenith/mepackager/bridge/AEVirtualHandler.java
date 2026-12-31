@@ -2,68 +2,62 @@ package io.github.ratherzenith.mepackager.bridge;
 
 import java.util.List;
 
-import com.google.common.primitives.Ints;
+import com.simibubi.create.content.logistics.packager.PackagingRequest;
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
-import appeng.api.storage.MEStorage;
+import io.github.ratherzenith.mepackager.bridge.MePackagerBridge.Endpoint;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemStackHandler;
 
-/**
- * Read-only {@link IItemHandler} view of an ME network for Create's
- * {@code PackagerBlockEntity.attemptToSend(List<PackagingRequest>)}.
- *
- * <p>Slots are restricted to the item types appearing in the current order so
- * the packager's slot loop stays proportional to the order size, not to the
- * number of distinct items in the ME network.
- */
+/** Create consumes the queue head and restarts the slot loop for each new request. */
 public final class AEVirtualHandler implements IItemHandler {
+    private final Endpoint endpoint;
+    private final List<PackagingRequest> requests;
 
-    private final GridMirror mirror;
-    private final MEStorage storage;
-    private final List<AEItemKey> keys;
-
-    public AEVirtualHandler(GridMirror mirror, MEStorage storage, List<AEItemKey> keys) {
-        this.mirror = mirror;
-        this.storage = storage;
-        this.keys = List.copyOf(keys);
+    public AEVirtualHandler(Endpoint endpoint, List<PackagingRequest> requests) {
+        this.endpoint = endpoint;
+        this.requests = requests;
     }
 
-    @Override
-    public int getSlots() {
-        return keys.size();
-    }
-
-    @Override
-    public ItemStack getStackInSlot(int slot) {
-        AEItemKey key = keys.get(slot);
-        return key.toStack(Ints.saturatedCast(Math.min(mirror.amountOf(key), 64)));
-    }
-
-    @Override
-    public int getSlotLimit(int slot) {
-        return 64;
-    }
-
-    @Override
-    public boolean isItemValid(int slot, ItemStack stack) {
-        return false;
-    }
-
-    @Override
-    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        return stack;
-    }
+    @Override public int getSlots() { return requests.isEmpty() ? 0 : 1; }
+    @Override public int getSlotLimit(int slot) { return 64; }
+    @Override public boolean isItemValid(int slot, ItemStack stack) { return false; }
+    @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return stack; }
+    @Override public ItemStack getStackInSlot(int slot) { return extractItem(slot, 64, true); }
 
     @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        if (amount <= 0)
+        if (slot != 0 || amount <= 0 || requests.isEmpty())
             return ItemStack.EMPTY;
-        AEItemKey key = keys.get(slot);
-        long extracted = storage.extract(key, Math.min(amount, 64),
-            Actionable.ofSimulate(simulate), IActionSource.empty());
-        return key.toStack(Ints.saturatedCast(extracted));
+        ItemStack wanted = requests.get(0).item();
+        AEItemKey key = AEItemKey.of(wanted);
+        if (key == null)
+            return ItemStack.EMPTY;
+        int limit = Math.min(amount, wanted.getMaxStackSize());
+        long actual = endpoint.storage().extract(key, limit, Actionable.ofSimulate(simulate), IActionSource.empty());
+        if (actual <= 0)
+            return ItemStack.EMPTY;
+        if (!simulate)
+            MEInventoryView.withdrawn(endpoint);
+        return key.toStack((int) actual);
+    }
+
+    /** Mirror Create 6.0.8's acceptance checks before debiting; the destination is a
+     * fresh local ItemStackHandler, not an external inventory that can change underneath us. */
+    public ItemStack takeForBox(int slot, int amount, ItemStackHandler box) {
+        ItemStack candidate = extractItem(slot, amount, true);
+        if (candidate.isEmpty() || !ItemHandlerHelper.canItemStacksStack(candidate, requests.get(0).item()))
+            return ItemStack.EMPTY;
+        if (!candidate.getItem().canFitInsideContainerItems()) {
+            for (int i = 0; i < box.getSlots(); i++)
+                if (!box.getStackInSlot(i).isEmpty())
+                    return ItemStack.EMPTY;
+        }
+        int capacity = candidate.getCount() - ItemHandlerHelper.insertItemStacked(box, candidate.copy(), true).getCount();
+        return extractItem(slot, capacity, false);
     }
 }

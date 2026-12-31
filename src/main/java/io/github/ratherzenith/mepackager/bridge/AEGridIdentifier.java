@@ -1,7 +1,5 @@
 package io.github.ratherzenith.mepackager.bridge;
 
-import java.util.Set;
-
 import com.simibubi.create.api.packager.InventoryIdentifier;
 
 import appeng.api.networking.IGrid;
@@ -16,11 +14,11 @@ import net.minecraft.core.BlockPos;
 public final class AEGridIdentifier implements InventoryIdentifier {
 
     private final IGrid grid;
-    private final Set<BlockPos> interfacePositions;
+    private final BlockPos position;
 
-    public AEGridIdentifier(IGrid grid, Set<BlockPos> interfacePositions) {
+    public AEGridIdentifier(IGrid grid, BlockPos position) {
         this.grid = grid;
-        this.interfacePositions = interfacePositions;
+        this.position = position;
     }
 
     public IGrid grid() {
@@ -29,7 +27,7 @@ public final class AEGridIdentifier implements InventoryIdentifier {
 
     @Override
     public boolean contains(BlockFace face) {
-        return interfacePositions.contains(face.getPos());
+        return position.equals(face.getPos());
     }
 
     @Override

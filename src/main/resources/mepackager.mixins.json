@@ -6,7 +6,6 @@
     "refmap": "mepackager.refmap.json",
     "mixins": [
         "InterfaceLogicAccessor",
-        "InterfaceLogicMixin",
         "InvManipulationBehaviourMixin",
         "LogisticsManagerMixin",
         "PackagerBlockEntityInvoker",
