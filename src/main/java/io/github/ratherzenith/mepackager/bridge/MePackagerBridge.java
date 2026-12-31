@@ -29,7 +29,8 @@ public final class MePackagerBridge {
     @Nullable
     public static AEGridIdentifier getActiveIdentifier(PackagerBlockEntity packager) {
         Endpoint endpoint = resolve(packager);
-        return endpoint == null ? null : new AEGridIdentifier(endpoint.grid(), endpoint.position());
+        return endpoint == null ? null : new AEGridIdentifier(endpoint.grid(), endpoint.position(),
+            packager instanceof FluidBridge.Marker);
     }
 
     @Nullable

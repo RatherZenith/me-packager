@@ -31,6 +31,7 @@ public final class MEInventoryView {
     }
 
     public static void withdrawn(Endpoint endpoint) {
+        FluidBridge.invalidate(endpoint.grid());
         SUMMARIES.remove(endpoint.grid());
         endpoint.grid().getStorageService().invalidateCache();
         LogisticsManager.SUMMARIES.invalidate(endpoint.frequency());
@@ -38,6 +39,7 @@ public final class MEInventoryView {
     }
 
     public static void clear() {
+        FluidBridge.clear();
         SUMMARIES.clear();
     }
 }

@@ -15,8 +15,10 @@ public final class AEGridIdentifier implements InventoryIdentifier {
 
     private final IGrid grid;
     private final BlockPos position;
+    private final boolean fluid;
 
-    public AEGridIdentifier(IGrid grid, BlockPos position) {
+    public AEGridIdentifier(IGrid grid, BlockPos position, boolean fluid) {
+        this.fluid = fluid;
         this.grid = grid;
         this.position = position;
     }
@@ -32,11 +34,11 @@ public final class AEGridIdentifier implements InventoryIdentifier {
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof AEGridIdentifier other && this.grid == other.grid;
+        return obj instanceof AEGridIdentifier other && this.grid == other.grid && fluid == other.fluid;
     }
 
     @Override
     public int hashCode() {
-        return System.identityHashCode(grid);
+        return 31 * System.identityHashCode(grid) + Boolean.hashCode(fluid);
     }
 }
